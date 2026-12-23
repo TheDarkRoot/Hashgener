@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Hasher v3.1.0 - Advanced Hybrid Hash Cracker (Python 3) - Fully Automated Edition
+# Hasher v3.1.1 - Advanced Hybrid Hash Cracker (Python 3) - Fully Automated Edition
 # Author: TheDarkRoot - https://github.com/TheDarkRoot
 
 from __future__ import annotations
@@ -115,10 +115,10 @@ REMOTE_REPOS: dict[str, str] = {
     "seclists-shortlist": "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Passwords/Common-Credentials/10k-most-common.txt",
     "seclists-top10k": "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Passwords/Common-Credentials/xato-net-10-million-passwords-10000.txt",
     "default-creds": "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Passwords/Default-Credentials/default-passwords.txt",
-    "darkweb2017": "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Passwords/Leaked-Databases/darkweb2017_top-10000.txt",
+    "rockyou-75": "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Passwords/Leaked-Databases/rockyou-75.txt",
     "leaks-elite": "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Passwords/Common-Credentials/2020-200_most_used_passwords.txt",
     "seclists-top100k": "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Passwords/Common-Credentials/xato-net-10-million-passwords-100000.txt",
-    "long-passwords": "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Passwords/Common-Credentials/Language-Specific/Spanish_common-credentials.txt",
+    "leaked-000webhost": "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Passwords/Leaked-Databases/000webhost.txt",
     "seclists-top1m": "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Passwords/Common-Credentials/xato-net-10-million-passwords-1000000.txt",
     "regional-tr": "builtin://regional-tr",
 }
