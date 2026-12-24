@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Hashgener v4.2.1 - Unified Orchestrator for Hashgen & Hasher (bridge-free)
+# Hashgener v4.3.0 - Unified Orchestrator for Hashgen & Hasher (bridge-free)
 # Author: TheDarkRoot - https://github.com/TheDarkRoot
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from . import generator as _generator
 from .core import bootstrap as _bootstrap
 from .core import colors as _colors
 
-__version__ = "4.2.1"
+__version__ = "4.3.0"
 VERSION = "v" + __version__
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 

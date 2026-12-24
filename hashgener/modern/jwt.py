@@ -34,10 +34,18 @@ def make_checker(line: str):
     return chk
 
 
-def make_example(secret: str, alg: str = "HS256") -> str:
-    hf = _HF[alg]
-    head = _b64u(json.dumps({"alg": alg, "typ": "JWT"}).encode())
-    pay = _b64u(json.dumps({"sub": "1234", "user": "admin"}).encode())
+def sign(payload: dict, secret: str, alg: str = "HS256") -> str:
+    """Produce a signed JWT (HS256/384/512) for the given payload and secret."""
+    alg = alg.upper()
+    hf = _HF.get(alg)
+    if hf is None:
+        raise ValueError("unsupported alg: " + alg + " (use HS256/HS384/HS512)")
+    head = _b64u(json.dumps({"alg": alg, "typ": "JWT"}, separators=(",", ":")).encode())
+    pay = _b64u(json.dumps(payload, separators=(",", ":")).encode())
     signing = head + b"." + pay
     sig = _b64u(hmac.new(secret.encode(), signing, hf).digest())
     return (signing + b"." + sig).decode()
+
+
+def make_example(secret: str, alg: str = "HS256") -> str:
+    return sign({"sub": "1234", "user": "admin"}, secret, alg)

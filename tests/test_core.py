@@ -62,6 +62,57 @@ def test_generator_matches_cracker_md5():
     assert ok and val == ha.digest_line("md5", "secret")
 
 
+# ---- Hashgen 2.4 features: HMAC / base64 / iterations / rounds / files / JWT ----
+def test_gen_hmac():
+    import hashlib as _h
+    import hmac as _hm
+    val, ok = hg.compute("SHA256", b"message", hmac_key="secret")
+    assert ok and val == _hm.new(b"secret", b"message", _h.sha256).hexdigest()
+
+
+def test_gen_base64():
+    import base64 as _b
+    import hashlib as _h
+    val, ok = hg.compute("SHA256", b"hi", b64=True)
+    assert ok and val == _b.b64encode(_h.sha256(b"hi").digest()).decode()
+
+
+def test_gen_iterations():
+    import hashlib as _h
+    val, ok = hg.compute("MD5", b"x", iterations=2)
+    expected = _h.md5(_h.md5(b"x").hexdigest().encode()).hexdigest()
+    assert ok and val == expected
+
+
+def test_gen_bcrypt_rounds():
+    if not hg.HAVE_PASSLIB:
+        import pytest as _p
+        _p.skip("passlib not installed")
+    val, ok = hg.compute("bcrypt", b"pw", rounds=5)
+    assert ok and val.startswith("$2b$05$")
+
+
+def test_gen_file_hash_and_check(tmp_path):
+    import hashlib as _h
+    f = tmp_path / "data.bin"
+    f.write_bytes(b"hello world")
+    got = hg.hash_file(str(f), "SHA256")
+    assert got == _h.sha256(b"hello world").hexdigest()
+    # checksum verify
+    sums = tmp_path / "sums.sha256"
+    sums.write_text(f"{got}  {f}\n")
+    assert hg.check_files(str(sums), "SHA256", quiet=True) == 0
+    f.write_bytes(b"tampered")
+    assert hg.check_files(str(sums), "SHA256", quiet=True) == 1
+
+
+def test_gen_jwt_sign_roundtrip():
+    from hashgener.modern import jwt as _j
+    tok = _j.sign({"user": "admin"}, "monkey", "HS256")
+    assert ha.identify(tok) == ["jwt"]
+    assert ha.crack_wordlist("jwt", tok, ["foo", "monkey", "bar"], quiet=True) == "monkey"
+
+
 # ---- detection ----
 def test_identify_common():
     assert ha.identify("5f4dcc3b5aa765d61d8327deb882cf99") == ["md4", "md5", "nthash", "lmhash", "ntlm"]

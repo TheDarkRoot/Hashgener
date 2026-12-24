@@ -124,15 +124,28 @@ The audit scores each password with a zxcvbn-style heuristic (pool entropy + com
 ## Hashgen (generator)
 
 ```bash
-python3 Hashgen/Hashgen.py -s "secret"                 # all 45 hashes
-python3 Hashgen/Hashgen.py -s "secret" -a md5,sha256   # pick algorithms
-python3 Hashgen/Hashgen.py -s "secret" -a crypt        # a whole category
-python3 Hashgen/Hashgen.py -f file.bin -a md5,sha256   # file checksums
-python3 Hashgen/Hashgen.py -s "secret" --verify <hash> # verify a match
+python3 Hashgen/Hashgen.py -s "secret"                      # all 45 hashes
+python3 Hashgen/Hashgen.py -s "secret" -a md5,sha256        # pick algorithms
+python3 Hashgen/Hashgen.py -s "secret" -a crypt             # a whole category
+python3 Hashgen/Hashgen.py -s "secret" --verify <hash>      # verify a match
 echo "secret" | python3 Hashgen/Hashgen.py -a sha256 -q
+
+# keyed, parametrised and encoded output
+python3 Hashgen/Hashgen.py -s "msg" -a sha256 --hmac --key "k"   # HMAC
+python3 Hashgen/Hashgen.py -s "pw" -a bcrypt --rounds 12         # cost/rounds
+python3 Hashgen/Hashgen.py -s "x" -a md5 --iterations 2          # md5(md5(x))
+python3 Hashgen/Hashgen.py -s "hi" -a sha256 --base64           # base64 output
+
+# files & checksums (streaming, handles huge files)
+python3 Hashgen/Hashgen.py -f big.iso -a sha256 -q              # -> "hash  path"
+python3 Hashgen/Hashgen.py -f ./dir -r -a sha256 -q > sums.sha256
+python3 Hashgen/Hashgen.py --check sums.sha256                   # verify (OK/FAILED)
+
+# sign a JWT
+python3 Hashgen/Hashgen.py --jwt --key "secret" --payload '{"user":"admin"}'
 ```
 
-Flags: `-a/--algo`, `-f/--file`, `--batch`, `--verify`, `--json`, `--csv`, `-q/--quiet`, `--upper`, `-I/--identify`, `-o/--output`, `-u/--update`.
+Flags: `-a/--algo`, `-f/--file`, `-r/--recursive`, `--batch`, `--verify`, `--check`, `--hmac`/`--key`, `--rounds`/`--salt`, `--iterations`, `--base64`, `--jwt`/`--payload`/`--alg`, `--json`, `--csv`, `-q/--quiet`, `--upper`, `-I/--identify`, `-o/--output`.
 
 ## Hasher (cracker)
 
