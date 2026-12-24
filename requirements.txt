@@ -1,0 +1,6 @@
+# Optional runtime dependencies. Hashgener auto-installs these on first run,
+# but you can install them ahead of time here.
+passlib>=1.7.4
+bcrypt>=4.0.0
+argon2-cffi>=21.3.0
+cryptography>=41.0.0

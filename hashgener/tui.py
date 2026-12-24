@@ -1,0 +1,76 @@
+"""Lightweight, dependency-free terminal dashboard.
+
+Shows a live-refreshing status board: potfile stats, supported type counts,
+and a quick single-thread speed sample. No external libraries (portable).
+"""
+from __future__ import annotations
+
+import sys
+import time
+
+from . import cracker as ha
+from .core import colors as _colors
+
+BB = YY = GG = WW = RR = CC = MM = B = Y = G = W = R = C = M = P = ""
+
+
+def _setup_colors(enabled: bool = True) -> None:
+    _colors.apply(globals(), enabled and sys.stdout.isatty() and sys.platform != "win32")
+
+
+def _potfile_stats(pot_path: str) -> tuple[int, str]:
+    rows = list(ha._iter_pot_entries(pot_path))
+    last = rows[-1][2] if rows else "-"
+    return len(rows), last
+
+
+def _quick_speed(htype: str = "md5", n: int = 60000) -> str:
+    t0 = time.time()
+    for i in range(n):
+        ha.digest_line(htype, "cand%d" % i)
+    rate = n / max(1e-6, time.time() - t0)
+    return (f"{rate/1_000_000:.2f} MH/s" if rate >= 1_000_000
+            else f"{rate/1_000:.1f} kH/s")
+
+
+def _frame(pot_path: str) -> str:
+    count, last = _potfile_stats(pot_path)
+    n_raw = len(ha.RAW_TYPES)
+    n_salt = len(ha.VERIFY_SCHEMES)
+    import importlib
+    try:
+        n_modern = len(importlib.import_module("hashgener.modern").MODERN_TYPES)
+    except Exception:
+        n_modern = 0
+    speed = _quick_speed()
+    rule = CC + "  " + "─" * 52 + W
+
+    def row(k: str, v: str, color: str) -> str:
+        return "  " + BB + "│ " + W + GG + f"{k:<20}" + W + ": " + color + v + W
+
+    lines = [
+        CC + "  ┌─ " + WW + "Hashgener Dashboard" + CC + " " + "─" * 30 + W,
+        row("Cracked (potfile)", str(count), YY),
+        row("Last password", last[:30], YY),
+        row("Hash types", f"{n_raw} raw / {n_salt} salted / {n_modern} modern", WW),
+        row("MD5 speed (1 core)", speed, CC),
+        row("Time", time.strftime("%H:%M:%S"), WW),
+        rule,
+    ]
+    return "\n".join(lines)
+
+
+def dashboard(pot_path: str | None = None, once: bool = False, interval: float = 2.0) -> None:
+    _setup_colors(True)
+    pot_path = pot_path or ha.DEFAULT_POTFILE
+    if once or not sys.stdout.isatty():
+        print(_frame(pot_path))
+        return
+    try:
+        while True:
+            sys.stdout.write("\033[2J\033[H")  # clear + home
+            print(GG + "  Hashgener live dashboard — Ctrl+C to exit\n" + W)
+            print(_frame(pot_path))
+            time.sleep(interval)
+    except KeyboardInterrupt:
+        print(RR + "\n[!] Exiting dashboard.\n" + W)
