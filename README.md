@@ -3,7 +3,7 @@
 <p align="center">
   <a href="https://github.com/TheDarkRoot/Hashgener/actions/workflows/ci.yml"><img src="https://github.com/TheDarkRoot/Hashgener/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
   <a href="https://github.com/TheDarkRoot/Hashgener/releases/latest"><img src="https://img.shields.io/github/v/release/TheDarkRoot/Hashgener?label=release" alt="release"></a>
-  <img src="https://img.shields.io/badge/python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12-blue" alt="python">
+  <img src="https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-blue" alt="python">
   <img src="https://img.shields.io/badge/hash%20types-45%20%2B%20JWT%20%2F%20NTLMv2%20%2F%20Kerberos%20%2F%20WPA-brightgreen" alt="hash types">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/TheDarkRoot/Hashgener" alt="license"></a>
 </p>
@@ -35,7 +35,7 @@
 - [x] **One entry point, three tools:** `hashgener` runs an interactive menu or dispatches to the generator, the cracker, or combined workflows (round-trip, audit, auto, benchmark, dashboard).
 - [x] **Fully automated setup:** dependencies install themselves silently on first run; a second run adds no overhead. Works offline with graceful degradation.
 - [x] **Real Python package** with `hashgener`, `hashgen` and `hasher` console commands (`pip install .`), plus backward-compatible `Hashgener.py` / `Hashgen/Hashgen.py` / `Hasher/Hasher.py` launchers.
-- [x] **Validated against reality:** the Kerberos RC4/AES and WPA implementations are tested against hashcat's own example hashes; **59 automated tests** run in CI on Python 3.9–3.12.
+- [x] **Validated against reality:** the Kerberos RC4/AES and WPA implementations are tested against hashcat's own example hashes; **59 automated tests** run in CI on Python 3.10-3.14.
 
 ### 🔑 Generator (Hashgen)
 
@@ -102,7 +102,7 @@
 
 # Requirements
 
-- **Python 3.9+** (tested on 3.9–3.12).
+- **Python 3.10+** (tested on 3.10-3.14).
 - Dependencies `passlib`, `bcrypt`, `argon2-cffi` and `cryptography` — **installed automatically** on first run, or ahead of time with `pip install -r requirements.txt`.
 - Optional: a local **hashcat** install for `--hashcat` GPU hand-off.
 
@@ -207,7 +207,7 @@ pytest -q          # 59 tests
 ruff check .
 ```
 
-GitHub Actions runs, for every push, pull request and tag: byte-compilation, an import check, **ruff** and the **pytest** suite on Python 3.9 / 3.10 / 3.11 / 3.12. [CONTRIBUTING.md](CONTRIBUTING.md) describes the layout and how to add a hash type, a modern cracker or a locale of the docs.
+GitHub Actions runs, for every push, pull request and tag: byte-compilation, an import check, **ruff** and the **pytest** suite on Python 3.10 / 3.11 / 3.12 / 3.13 / 3.14. [CONTRIBUTING.md](CONTRIBUTING.md) describes the layout and how to add a hash type, a modern cracker or a locale of the docs.
 
 # Security
 

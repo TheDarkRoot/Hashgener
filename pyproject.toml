@@ -7,7 +7,7 @@ name = "hashgener"
 version = "4.3.0"
 description = "Unified hash toolkit: 45-algorithm generator, all-in-one cracker (incl. JWT/NTLMv2/Kerberos/WPA), and orchestrator."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { text = "GPL-3.0-or-later" }
 authors = [{ name = "TheDarkRoot" }]
 keywords = ["hash", "cracker", "generator", "security", "password", "audit", "jwt", "ntlm", "kerberos", "wpa"]

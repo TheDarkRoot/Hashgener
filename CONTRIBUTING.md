@@ -5,7 +5,7 @@ Contributions, bug reports and new features are welcome.
 ## Design Principles
 
 1. **Few, well-defined dependencies, auto-installed:** runtime code relies only on `passlib`, `bcrypt`, `argon2-cffi` and `cryptography`, and these are installed automatically on first run (`hashgener/core/bootstrap.py`). If a dependency can't be installed the tool must keep working and only the affected algorithm may degrade — never crash and never nag the user to `pip install`.
-2. **Python 3.9+ compatible syntax.**
+2. **Python 3.10+ compatible syntax.**
 3. **Memory-friendly:** hash files by streaming (`hashgen -f`), never by loading the whole file into memory.
 4. **Correctness is validated against reality:** cryptographic implementations (Kerberos RC4/AES, WPA, NetNTLMv2, JWT) are tested against hashcat's official example hashes or RFC vectors, not only self-generated ones.
 5. **Security hygiene:** never print or log API keys, secrets or passwords. The online lookups send only the hash (never the plaintext) to third parties, and `--no-online` must always turn them off.
@@ -54,7 +54,7 @@ GitHub Actions runs, for every push, pull request and tag:
 |---|---|
 | **Byte-compile + import check** | syntax errors and broken package wiring |
 | **Ruff** | unused code, import order, common bugs |
-| **Pytest** on Python 3.9 / 3.10 / 3.11 / 3.12 | behavior and crypto regressions |
+| **Pytest** on Python 3.10 / 3.11 / 3.12 / 3.13 / 3.14 | behavior and crypto regressions |
 
 Rules: new features come with tests. Cryptographic additions must include a test with a known vector (a hashcat example hash or an RFC vector) wherever one exists — see `tests/data/` and `tests/test_core.py`.
 

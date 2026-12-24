@@ -3,7 +3,7 @@
 <p align="center">
   <a href="https://github.com/TheDarkRoot/Hashgener/actions/workflows/ci.yml"><img src="https://github.com/TheDarkRoot/Hashgener/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
   <a href="https://github.com/TheDarkRoot/Hashgener/releases/latest"><img src="https://img.shields.io/github/v/release/TheDarkRoot/Hashgener?label=release" alt="release"></a>
-  <img src="https://img.shields.io/badge/python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12-blue" alt="python">
+  <img src="https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-blue" alt="python">
   <img src="https://img.shields.io/badge/hash%20t%C3%BCrleri-45%20%2B%20JWT%20%2F%20NTLMv2%20%2F%20Kerberos%20%2F%20WPA-brightgreen" alt="hash türleri">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/TheDarkRoot/Hashgener" alt="license"></a>
 </p>
@@ -37,7 +37,7 @@
 - [x] **Tek giriş noktası, üç araç:** `hashgener` interaktif bir menü açar ya da işi üreticiye, kırıcıya veya birleşik iş akışlarına (round-trip, audit, auto, benchmark, dashboard) yönlendirir.
 - [x] **Tam otomatik kurulum:** bağımlılıklar ilk çalıştırmada sessizce kurulur; ikinci çalıştırma ek yük getirmez. Çevrimdışı çalışır ve zarif şekilde devre dışı kalır.
 - [x] **Gerçek Python paketi**; `hashgener`, `hashgen` ve `hasher` konsol komutları (`pip install .`) ve geriye dönük uyumlu `Hashgener.py` / `Hashgen/Hashgen.py` / `Hasher/Hasher.py` başlatıcıları.
-- [x] **Gerçek verilere karşı doğrulandı:** Kerberos RC4/AES ve WPA uygulamaları hashcat'in kendi örnek hash'lerine karşı test edilir; **59 otomatik test** CI'da Python 3.9–3.12 üzerinde çalışır.
+- [x] **Gerçek verilere karşı doğrulandı:** Kerberos RC4/AES ve WPA uygulamaları hashcat'in kendi örnek hash'lerine karşı test edilir; **59 otomatik test** CI'da Python 3.10-3.14 üzerinde çalışır.
 
 ### 🔑 Üretici (Hashgen)
 
@@ -106,7 +106,7 @@
 <a id="gereksinimler"></a>
 # Gereksinimler
 
-- **Python 3.9+** (3.9–3.12'de test edildi).
+- **Python 3.10+** (3.10-3.14'de test edildi).
 - `passlib`, `bcrypt`, `argon2-cffi` ve `cryptography` bağımlılıkları — **ilk çalıştırmada otomatik kurulur** ya da önceden `pip install -r requirements.txt` ile.
 - İsteğe bağlı: `--hashcat` GPU devretme için yerel bir **hashcat** kurulumu.
 
@@ -215,7 +215,7 @@ pytest -q          # 59 test
 ruff check .
 ```
 
-GitHub Actions her push, pull request ve etiket için: byte-derleme, bir import kontrolü, **ruff** ve **pytest** paketini Python 3.9 / 3.10 / 3.11 / 3.12 üzerinde çalıştırır. [CONTRIBUTING.md](CONTRIBUTING.md) düzeni ve bir hash türünün, modern bir kırıcının ya da dokümanların bir dilinin nasıl ekleneceğini anlatır.
+GitHub Actions her push, pull request ve etiket için: byte-derleme, bir import kontrolü, **ruff** ve **pytest** paketini Python 3.10 / 3.11 / 3.12 / 3.13 / 3.14 üzerinde çalıştırır. [CONTRIBUTING.md](CONTRIBUTING.md) düzeni ve bir hash türünün, modern bir kırıcının ya da dokümanların bir dilinin nasıl ekleneceğini anlatır.
 
 <a id="guvenlik"></a>
 # Güvenlik
