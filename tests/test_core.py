@@ -21,9 +21,25 @@ RAW_TYPES = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512",
 
 
 # ---- core ----
-def test_core_md4_and_hexish():
+def test_core_md4_and_is_hex():
     assert len(util.md4_hex(b"abc")) == 32
-    assert util.hexish("deadbee1") and not util.hexish("123456") and not util.hexish("")
+    # Valid hex: mixed, all-digit, all-letter (all are legal hash shapes).
+    assert util.is_hex("deadbee1")
+    assert util.is_hex("123456")          # all digits is still hex
+    assert util.is_hex("abcdef")          # all letters is still hex
+    assert not util.is_hex("")            # empty
+    assert not util.is_hex("xyz123")      # non-hex letter
+    assert util.hexish("123456")          # backwards-compatible alias
+
+
+def test_identify_all_digit_and_all_letter_hashes():
+    """Regression: all-digit / all-letter hex hashes must still be detected."""
+    assert ha.identify("1" * 32) == ["md4", "md5", "nthash", "lmhash", "ntlm"]
+    assert ha.identify("a" * 32) == ["md4", "md5", "nthash", "lmhash", "ntlm"]
+    assert ha.identify("9" * 40) == ["sha1", "ripemd160"]
+    assert ha.identify("12345678") == ["crc32", "adler32"]   # all-digit CRC32
+    assert hg.guess_type("1" * 32) == ["MD5", "MD4", "Windows NT-Hash"]
+    assert hg.guess_type("12345678") == ["CRC32", "ADLER32"]  # all-digit CRC32
 
 
 def test_potfile_handles_colons(tmp_path):

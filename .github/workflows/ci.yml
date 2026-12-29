@@ -24,16 +24,19 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install pytest ruff
+          pip install pytest pytest-cov ruff mypy
 
       - name: Byte-compile all sources
         run: python -m compileall hashgener Hashgener.py Hashgen Hasher
 
       - name: Import check
-        run: python -c "import hashgener; from hashgener import orchestrator, generator, cracker, tui; from hashgener.modern import jwt, ntlmv2, kerberos, wpa, capture; print(hashgener.VERSION)"
+        run: python -c "import hashgener; from hashgener import orchestrator, generator, cracker, tui; from hashgener.core import ui, colors, util, bootstrap; from hashgener.modern import jwt, ntlmv2, kerberos, wpa, capture; print(hashgener.VERSION)"
 
-      - name: Lint
-        run: ruff check . || true
+      - name: Lint (blocking)
+        run: ruff check .
+
+      - name: Type check (advisory)
+        run: mypy hashgener || true
 
       - name: Run tests
-        run: pytest -q
+        run: pytest -q --cov=hashgener --cov-report=term-missing

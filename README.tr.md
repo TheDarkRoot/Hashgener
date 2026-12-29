@@ -1,5 +1,5 @@
 <p align="center"><a href="https://github.com/TheDarkRoot"><img src="https://raw.githubusercontent.com/TheDarkRoot/FileStore/master/Images/TheDarkRoot/Banner.png" width="250"></a></p>
-<h2 align="center"><b>Hashgener v4.3.0</b></h2>
+<h2 align="center"><b>Hashgener v4.4.0</b></h2>
 <p align="center">
   <a href="https://github.com/TheDarkRoot/Hashgener/actions/workflows/ci.yml"><img src="https://github.com/TheDarkRoot/Hashgener/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
   <a href="https://github.com/TheDarkRoot/Hashgener/releases/latest"><img src="https://img.shields.io/github/v/release/TheDarkRoot/Hashgener?label=release" alt="release"></a>
@@ -37,7 +37,9 @@
 - [x] **Tek giriş noktası, üç araç:** `hashgener` interaktif bir menü açar ya da işi üreticiye, kırıcıya veya birleşik iş akışlarına (round-trip, audit, auto, benchmark, dashboard) yönlendirir.
 - [x] **Tam otomatik kurulum:** bağımlılıklar ilk çalıştırmada sessizce kurulur; ikinci çalıştırma ek yük getirmez. Çevrimdışı çalışır ve zarif şekilde devre dışı kalır.
 - [x] **Gerçek Python paketi**; `hashgener`, `hashgen` ve `hasher` konsol komutları (`pip install .`) ve geriye dönük uyumlu `Hashgener.py` / `Hashgen/Hashgen.py` / `Hasher/Hasher.py` başlatıcıları.
-- [x] **Gerçek verilere karşı doğrulandı:** Kerberos RC4/AES ve WPA uygulamaları hashcat'in kendi örnek hash'lerine karşı test edilir; **59 otomatik test** CI'da Python 3.10-3.14 üzerinde çalışır.
+- [x] **Gerçek verilere karşı doğrulandı:** Kerberos RC4/AES ve WPA uygulamaları hashcat'in kendi örnek hash'lerine karşı test edilir; **115 otomatik test** CI'da Python 3.10-3.14 üzerinde çalışır, `ruff` bloklayıcı lint kapısıyla.
+- [x] **Çapraz platform terminal arayüzü:** hız ve ETA'lı canlı ilerleme çubukları, renge duyarlı hizalı tablolar ve kenarlıklı paneller — Linux/macOS'un yanı sıra Windows PowerShell / VS Code'da da çalışır, `NO_COLOR` / `FORCE_COLOR` değişkenlerine uyar.
+- [x] **Yerleşik başlangıç wordlist'i:** yeni ya da tamamen çevrimdışı bir kurulum, uzak depo veya çevrimiçi sorgu olmadan yaygın ve bölgesel parolaları hemen yerelde kırabilir.
 
 ### 🔑 Üretici (Hashgen)
 
@@ -139,8 +141,9 @@ Proje düzeni:
 ```
 Hashgener/
 ├─ hashgener/              # paket (esas kod)
-│  ├─ core/               # ortak renkler, bağımlılık bootstrap, yardımcılar
+│  ├─ core/               # renkler, arayüz widget'ları, bağımlılık bootstrap, yardımcılar
 │  ├─ modern/             # JWT, NetNTLMv2, Kerberos, WPA, yakalama ayrıştırma
+│  ├─ data/               # yerleşik başlangıç wordlist'i
 │  ├─ generator.py        # hash üretici (45 tür)
 │  ├─ cracker.py          # hash kırıcı (çevrimiçi + çevrimdışı)
 │  ├─ orchestrator.py     # birleşik giriş noktası
@@ -148,7 +151,7 @@ Hashgener/
 ├─ Hashgener.py           # başlatıcı
 ├─ Hashgen/Hashgen.py     # başlatıcı (geriye dönük uyumlu)
 ├─ Hasher/Hasher.py       # başlatıcı (geriye dönük uyumlu)
-└─ tests/                 # 59 otomatik test
+└─ tests/                 # 115 otomatik test
 ```
 
 <a id="kullanim"></a>
@@ -211,7 +214,7 @@ Her araç kendi `--help` / `-i` çıktısında tüm bayrak listesini basar.
 ```sh
 pip install -r requirements.txt
 pip install pytest ruff
-pytest -q          # 59 test
+pytest -q          # 115 test
 ruff check .
 ```
 

@@ -21,26 +21,28 @@ def parse_hccapx(data: bytes) -> list[str]:
     lines = []
     for off in range(0, len(data) - 392, 393):
         rec = data[off:off + 393]
-        if rec[:4] != b"HCPX":
+        if len(rec) < 393 or rec[:4] != b"HCPX":
             continue
         mp = rec[8]
-        essid_len = rec[9]
+        essid_len = min(rec[9], 32)              # clamp: essid field is 32 bytes
         essid = rec[10:10 + essid_len]
         keymic = rec[43:59]
         mac_ap = rec[59:65]
         nonce_ap = rec[65:97]
         mac_sta = rec[97:103]
-        eapol_len = struct.unpack("<H", rec[135:137])[0]
+        eapol_len = min(struct.unpack("<H", rec[135:137])[0], 256)  # clamp: eapol field is 256 bytes
         eapol = rec[137:137 + eapol_len]
-        lines.append("WPA*02*%s*%s*%s*%s*%s*%s*%02x" % (
-            keymic.hex(), mac_ap.hex(), mac_sta.hex(), essid.hex(),
-            nonce_ap.hex(), eapol.hex(), mp))
+        if not essid or eapol_len < 97:          # no ESSID -> unusable; eapol too short
+            continue
+        lines.append(f"WPA*02*{keymic.hex()}*{mac_ap.hex()}*{mac_sta.hex()}*{essid.hex()}*{nonce_ap.hex()}*{eapol.hex()}*{mp:02x}")
     return lines
 
 
 def _frames(data: bytes):
-    """Yield (linktype, frame_bytes) from classic pcap or pcapng."""
+    """Yield (linktype, frame_bytes) from classic pcap or pcapng (either endianness)."""
     if data[:4] in _PCAP_MAGICS:
+        if len(data) < 24:
+            return
         en = "<" if data[:4] == b"\xd4\xc3\xb2\xa1" else ">"
         linktype = struct.unpack(en + "I", data[20:24])[0]
         off = 24
@@ -52,24 +54,31 @@ def _frames(data: bytes):
             yield linktype, data[off:off + incl]
             off += incl
     elif data[:4] == _PCAPNG_MAGIC:
+        # Byte order is set by the Section Header Block's magic (0x1A2B3C4D).
+        en = "<"
+        if len(data) >= 12 and data[8:12] == b"\x1a\x2b\x3c\x4d":
+            en = ">"
         off = 0
         linktype = 127
         while off + 12 <= len(data):
-            btype, blen = struct.unpack("<II", data[off:off + 8])
+            btype, blen = struct.unpack(en + "II", data[off:off + 8])
             if blen < 12 or off + blen > len(data):
                 break
             body = data[off + 8:off + blen - 4]
-            if btype == 0x00000001:  # Interface Description Block
-                linktype = struct.unpack("<H", body[0:2])[0]
+            if btype == 0x00000001 and len(body) >= 2:   # Interface Description Block
+                linktype = struct.unpack(en + "H", body[0:2])[0]
             elif btype == 0x00000006 and len(body) >= 20:  # Enhanced Packet Block
-                caplen = struct.unpack("<I", body[12:16])[0]
+                caplen = struct.unpack(en + "I", body[12:16])[0]
                 yield linktype, body[20:20 + caplen]
             off += blen
 
 
 def _strip_link(linktype: int, pkt: bytes) -> bytes:
     if linktype == 127 and len(pkt) >= 4:  # radiotap
-        return pkt[struct.unpack("<H", pkt[2:4])[0]:]
+        rtap_len = struct.unpack("<H", pkt[2:4])[0]
+        if 0 < rtap_len <= len(pkt):
+            return pkt[rtap_len:]
+        return b""
     return pkt  # 105 = raw 802.11
 
 
@@ -116,14 +125,16 @@ def parse_pcap(data: bytes) -> list[str]:
             if anonce is None:
                 continue
             essid = ssids.get(ap, b"")
-            out.append("WPA*02*%s*%s*%s*%s*%s*%s*00" % (
-                mic.hex(), ap, sta, essid.hex(), anonce.hex(), eapol.hex()))
+            if not essid:
+                # Without the ESSID (no beacon captured) the PMK can't be derived,
+                # so the line would be uncrackable. Skip it; hcxpcapngtool can
+                # sometimes recover these from other frames.
+                continue
+            out.append(f"WPA*02*{mic.hex()}*{ap}*{sta}*{essid.hex()}*{anonce.hex()}*{eapol.hex()}*00")
     return out
 
 
-def parse_file(path: str) -> list[str]:
-    with open(path, "rb") as f:
-        data = f.read()
+def _dispatch(path: str, data: bytes) -> list[str]:
     if data[:4] == b"HCPX" or path.lower().endswith(".hccapx"):
         return parse_hccapx(data)
     if data[:4] in _PCAP_MAGICS or data[:4] == _PCAPNG_MAGIC:
@@ -132,3 +143,14 @@ def parse_file(path: str) -> list[str]:
         return parse_pcap(data)
     # last resort: try both
     return parse_hccapx(data) or parse_pcap(data)
+
+
+def parse_file(path: str) -> list[str]:
+    """Extract 22000 lines from a capture. Raises OSError if the file can't be
+    read; a malformed/truncated capture yields [] rather than a traceback."""
+    with open(path, "rb") as f:
+        data = f.read()
+    try:
+        return _dispatch(path, data)
+    except (struct.error, IndexError, ValueError):
+        return []

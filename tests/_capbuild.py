@@ -34,7 +34,7 @@ def build_handshake(psk, essid, ap, sta, keyver=2):
 
 
 def build_hccapx(psk, essid, ap, sta):
-    anonce, m1, m2, mic = build_handshake(psk, essid, ap, sta)
+    anonce, _m1, m2, mic = build_handshake(psk, essid, ap, sta)
     rec = b"HCPX" + struct.pack("<I", 4) + struct.pack("B", 0) + struct.pack("B", len(essid))
     rec += essid.encode().ljust(32, b"\x00") + struct.pack("B", 2) + mic
     rec += bytes.fromhex(ap) + anonce + bytes.fromhex(sta) + m2[17:49]

@@ -12,6 +12,8 @@ import hashlib
 import hmac
 import struct
 
+from ..core.util import is_hex
+
 HTYPE = "wpa"
 
 
@@ -20,9 +22,11 @@ def detect(line: str) -> bool:
     if len(f) < 6 or f[0] != "WPA":
         return False
     if f[1] == "01":
-        return len(f[2]) == 32
+        return len(f[2]) == 32 and is_hex(f[2]) and (not f[5] or is_hex(f[5]))
     if f[1] == "02":
-        return len(f) >= 9 and len(f[2]) == 32
+        # MIC(32 hex), AP, STA, ESSID, ANonce, EAPOL must all be present + hex.
+        return (len(f) >= 9 and len(f[2]) == 32 and is_hex(f[2])
+                and is_hex(f[6]) and is_hex(f[7]) and len(f[7]) >= 194)
     return False
 
 

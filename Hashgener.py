@@ -6,7 +6,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from hashgener.orchestrator import main  # noqa: E402
+from hashgener.orchestrator import main
 
 if __name__ == "__main__":
     main()

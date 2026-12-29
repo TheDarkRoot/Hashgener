@@ -30,13 +30,14 @@ from collections.abc import Generator, Iterable
 from . import modern as _modern
 from .core import bootstrap as _bootstrap
 from .core import colors as _colors
+from .core import ui as _ui
 from .core import util as _util
 from .modern import capture as _capture
 
-__version__ = "3.2.0"
+__version__ = "3.3.0"
 VERSION = "v" + __version__
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-RAW_WORDLIST = "https://raw.githubusercontent.com/TheDarkRoot/Tdr-Tool/main/Hasher/Wordlist.txt"
+RAW_WORDLIST = "https://raw.githubusercontent.com/TheDarkRoot/Hashgener/main/hashgener/data/wordlist.txt"
 
 # Python 3.14+ Linux fork compatibility
 if sys.platform != "win32":
@@ -60,9 +61,12 @@ def _cache_dir() -> str:
 
 
 def _default_wordlist() -> str:
-    local = os.path.join(SCRIPT_DIR, "Wordlist.txt")
-    if os.path.exists(local):
-        return local
+    # Prefer the wordlist bundled with the package, then a user-dropped file,
+    # then the writable data dir (where `-u` downloads an updated copy).
+    for cand in (os.path.join(SCRIPT_DIR, "data", "wordlist.txt"),
+                 os.path.join(SCRIPT_DIR, "Wordlist.txt")):
+        if os.path.exists(cand):
+            return cand
     return os.path.join(_data_dir(), "Wordlist.txt")
 
 
@@ -91,6 +95,7 @@ BB = YY = GG = WW = RR = CC = MM = B = Y = G = W = R = C = M = P = ""
 
 def _setup_colors(enabled: bool) -> None:
     _colors.apply(globals(), enabled)
+    _ui.configure(enabled)
 
 
 _setup_colors(False)
@@ -446,11 +451,11 @@ def estimate_time(htype: str, total: int, quiet: bool) -> None:
             ref = handler.hash("benchmark-x")
             t0 = time.time()
             for i in range(n):
-                handler.verify("cand%d" % i, ref)
+                handler.verify(f"cand{i}", ref)
         else:
             t0 = time.time()
             for i in range(n):
-                digest_line(htype, "cand%d" % i)
+                digest_line(htype, f"cand{i}")
     except Exception:
         return
     elapsed = max(1e-6, time.time() - t0)
@@ -904,24 +909,8 @@ def _chunk_worker(args: tuple) -> tuple[str | None, int]:
 def _print_progress(tested: int, start_time: float, quiet: bool, total: int | None = None) -> None:
     if quiet or not sys.stdout.isatty():
         return
-    elapsed = max(0.001, time.time() - start_time)
-    rate = tested / elapsed
-    if rate >= 1_000_000:
-        r_str = f"{rate / 1_000_000:.2f} MH/s"
-    elif rate >= 1_000:
-        r_str = f"{rate / 1_000:.1f} kH/s"
-    else:
-        r_str = f"{rate:.0f} H/s"
-    extra = ""
-    if total and total > 0:
-        pct = min(100.0, tested / total * 100)
-        remaining = max(0, total - tested)
-        eta = remaining / rate if rate > 0 else 0
-        extra = f" {GG}| {WW}{pct:5.1f}% {GG}| ETA {CC}{int(eta // 60):02d}:{int(eta % 60):02d}"
-    sys.stdout.write(
-        f"\r{BB}[{WW}~{BB}] {GG}Tested: {WW}{tested:,} {GG}| Speed: {CC}{r_str}{extra} "
-        f"{GG}| {WW}{elapsed:.1f}s{W}   "
-    )
+    line = _ui.progress_line(tested, time.time() - start_time, total)
+    sys.stdout.write("\r" + line + "    ")
     sys.stdout.flush()
 
 
@@ -943,7 +932,15 @@ def crack_stream(
     scheme = VERIFY_SCHEMES.get(htype, "")
     target = _norm(htype, hash_str)
     handler = get_crypt_handler(scheme) if is_verify else None
-    checker = _modern.make_checker(htype, hash_str.strip()) if is_modern else None
+    checker = None
+    if is_modern:
+        try:
+            checker = _modern.make_checker(htype, hash_str.strip())
+        except Exception:
+            if not quiet:
+                print(RR + "\n[" + WW + "!" + RR + "] " + GG + "Malformed '" + htype
+                      + "' hash line; skipping.\n" + W)
+            return None, 0
 
     start = time.time()
     tested = 0
@@ -1044,7 +1041,15 @@ def brute_force(htype: str, hash_str: str, charset: str, min_len: int, max_len: 
     is_modern = htype in _modern.MODERN_TYPES
     scheme = VERIFY_SCHEMES.get(htype, "")
     handler = get_crypt_handler(scheme) if is_verify else None
-    checker = _modern.make_checker(htype, hash_str.strip()) if is_modern else None
+    checker = None
+    if is_modern:
+        try:
+            checker = _modern.make_checker(htype, hash_str.strip())
+        except Exception:
+            if not quiet:
+                print(RR + "[" + WW + "!" + RR + "] " + GG + "Malformed '" + htype
+                      + "' hash line; skipping.\n" + W)
+            return None
     target = _norm(htype, hash_str)
     for length in range(min_len, max_len + 1):
         total = len(charset) ** length
@@ -1313,7 +1318,9 @@ def update_wordlist() -> None:
 # Detection
 # ---------------------------------------------------------------
 def _hexish(s: str) -> bool:
-    return bool(s) and not s.isdigit() and not s.isalpha() and s.isalnum()
+    # Correct hex-shape test (see hashgener.core.util.is_hex). All-digit and
+    # all-letter hex strings are valid hashes too.
+    return _util.is_hex(s)
 
 
 def _detect_prefix(h: str) -> str | None:
@@ -1414,7 +1421,7 @@ def detect_type(hash_str: str, interactive: bool) -> str | None:
         if not interactive:
             return None
         for i, c in enumerate(cands, start=1):
-            print(YY + "   [" + WW + "%02d" % i + YY + "] " + CC + c + W)
+            print(YY + "   [" + WW + f"{i:02d}" + YY + "] " + CC + c + W)
         sel = input(BB + "[" + WW + "?" + BB + "] " + GG + "Choose hash " + YY + ">>> " + W).strip().lower()
         if sel.isdigit() and 1 <= int(sel) <= len(cands):
             return cands[int(sel) - 1]
@@ -1464,7 +1471,7 @@ def _report_found(hash_str: str, password: str, source: str, elapsed: float, qui
     else:
         print(GG + "\n[" + WW + "=" + GG + "] Password found (" + source + "):")
         print(BB + "[" + GG + "*" + BB + "] " + WW + label + GG + " }==> " + WW + password + W)
-        print(GG + "[" + WW + "i" + GG + "] in %.2fs\n" % elapsed + W)
+        print(GG + "[" + WW + "i" + GG + f"] in {elapsed:.2f}s\n" + W)
 
 
 def crack(
@@ -1612,7 +1619,7 @@ def crack(
             if quiet:
                 print((username + ":" if username else "") + hash_str + ":NOT_FOUND")
             else:
-                print(RR + "\n[" + WW + "!" + RR + "] " + GG + "Password not found. (%d candidates in %.2fs)\n" % (tested, elapsed) + W)
+                print(RR + "\n[" + WW + "!" + RR + "] " + GG + f"Password not found. ({tested} candidates in {elapsed:.2f}s)\n" + W)
         _done(None, None)
     return found
 
@@ -1696,8 +1703,7 @@ def main() -> None:
     parser.add_argument("--version", action="version", version="Hasher " + VERSION)
     args = parser.parse_args()
 
-    _setup_colors(enabled=(not args.no_color) and (not args.quiet)
-                  and sys.stdout.isatty() and sys.platform != "win32")
+    _setup_colors(enabled=_colors.should_color(args.no_color, args.quiet))
 
     if args.update:
         update_wordlist()
@@ -1891,8 +1897,7 @@ def main() -> None:
             elif args.quiet:
                 print(hv + ":NOT_FOUND")
             else:
-                print(RR + "\n[" + WW + "!" + RR + "] " + GG + "Not found (len %d-%d) in %.2fs\n"
-                      % (args.min_len, args.max_len, elapsed) + W)
+                print(RR + "\n[" + WW + "!" + RR + "] " + GG + f"Not found (len {args.min_len}-{args.max_len}) in {elapsed:.2f}s\n" + W)
         return
 
     structured = args.json or args.csv
@@ -1948,17 +1953,17 @@ def main() -> None:
         rc = run_hashcat(ht_hc, targets, wl0, args.potfile, args.quiet)
         sys.exit(rc if rc >= 0 else 1)
 
-    common_kwargs = dict(
-        words=stdin_words, workers=workers, quiet=args.quiet, use_online=use_online,
-        remote_targets=remote_targets, save_remote=args.save_remote, refresh_cache=args.refresh_cache,
-        rule_level=args.rules, rule_lines=rule_lines, hybrid_mask=args.hybrid,
-        combinator_words=comb_words, comb_sep=args.comb_sep,
-        wordlist_paths=wl_paths if (has_local and not stdin_words) else None,
-        skip_offset=skip_offset, pot_path=args.potfile, use_pot=use_pot,
-        api_key=args.api_key, restore_path=restore_path,
-        sink=results if (structured or args.output or args.file or args.cap) else None,
-        emit=not structured,
-    )
+    common_kwargs = {
+        "words": stdin_words, "workers": workers, "quiet": args.quiet, "use_online": use_online,
+        "remote_targets": remote_targets, "save_remote": args.save_remote, "refresh_cache": args.refresh_cache,
+        "rule_level": args.rules, "rule_lines": rule_lines, "hybrid_mask": args.hybrid,
+        "combinator_words": comb_words, "comb_sep": args.comb_sep,
+        "wordlist_paths": wl_paths if (has_local and not stdin_words) else None,
+        "skip_offset": skip_offset, "pot_path": args.potfile, "use_pot": use_pot,
+        "api_key": args.api_key, "restore_path": restore_path,
+        "sink": results if (structured or args.output or args.file or args.cap) else None,
+        "emit": not structured,
+    }
 
     if cap_lines:
         for line in cap_lines:

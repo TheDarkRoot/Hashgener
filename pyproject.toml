@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hashgener"
-version = "4.3.0"
+version = "4.4.0"
 description = "Unified hash toolkit: 45-algorithm generator, all-in-one cracker (incl. JWT/NTLMv2/Kerberos/WPA), and orchestrator."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -22,7 +22,7 @@ dependencies = [
 Homepage = "https://github.com/TheDarkRoot/Hashgener"
 
 [project.optional-dependencies]
-dev = ["pytest>=7.0", "ruff>=0.1"]
+dev = ["pytest>=7.0", "pytest-cov>=4.0", "ruff>=0.1", "mypy>=1.0"]
 
 [project.scripts]
 hashgener = "hashgener.orchestrator:main"
@@ -32,14 +32,33 @@ hasher = "hashgener.cracker:main"
 [tool.setuptools]
 packages = ["hashgener", "hashgener.core", "hashgener.modern"]
 
+[tool.setuptools.package-data]
+hashgener = ["data/*.txt"]
+
 [tool.ruff]
 line-length = 120
-target-version = "py39"
+target-version = "py310"
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "UP"]
-ignore = ["E501", "E741", "E722"]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "RUF"]
+# E501 (line length) is cosmetic here; E741/E722 and a few RUF unicode/str rules
+# are intentional in a hashing tool that works with ambiguous names and raw bytes.
+ignore = ["E501", "E741", "E722", "RUF001", "RUF002", "RUF003", "B905"]
+
+[tool.ruff.lint.per-file-ignores]
+# Thin launchers insert the repo root on sys.path before importing the package.
+"Hashgener.py" = ["E402"]
+"Hashgen/Hashgen.py" = ["E402"]
+"Hasher/Hasher.py" = ["E402"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+warn_unused_ignores = false
+check_untyped_defs = false
+# Advisory only (CI runs mypy non-blocking): the codebase is intentionally
+# dynamic in places (plugin-style dispatch, optional backends).
