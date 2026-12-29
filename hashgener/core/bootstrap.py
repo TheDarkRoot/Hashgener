@@ -39,18 +39,18 @@ def _refresh_user_site() -> None:
 
 def _pip_install(pkgs: list[str]) -> bool:
     base = [sys.executable, "-m", "pip", "install", "--quiet", "--disable-pip-version-check"]
-    for cmd in (base + pkgs, base + ["--user"] + pkgs,
-                base + ["--break-system-packages"] + pkgs,
-                base + ["--user", "--break-system-packages"] + pkgs):
+    for cmd in (base + pkgs, [*base, "--user", *pkgs],
+                [*base, "--break-system-packages", *pkgs],
+                [*base, "--user", "--break-system-packages", *pkgs]):
         try:
             p = subprocess.run(cmd, stdout=subprocess.DEVNULL,
                                stderr=subprocess.PIPE, timeout=_TIMEOUT)
             if p.returncode == 0:
                 _refresh_user_site()
                 return True
-            _debug("pip rc=%d: %s" % (p.returncode, (p.stderr or b"").decode("utf-8", "ignore").strip()[:200]))
-        except Exception as e:  # noqa: BLE001 - best effort, keep trying fallbacks
-            _debug("pip error: %s" % e)
+            _debug(f"pip rc={p.returncode}: " + (p.stderr or b"").decode("utf-8", "ignore").strip()[:200])
+        except Exception as e:
+            _debug(f"pip error: {e}")
             continue
     return False
 

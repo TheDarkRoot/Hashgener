@@ -22,7 +22,7 @@ from .core import colors as _colors
 from .core import util as _util
 from .modern import jwt as _jwt
 
-__version__ = "2.4.0"
+__version__ = "2.5.0"
 VERSION = "v" + __version__
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -440,12 +440,12 @@ def render_text(results: list[dict], grouped: bool = True) -> str:
             out.write(P + "  " + "-" * (len(cat_name) + 2) + W + "\n")
             for r in cat_items:
                 color = W if r["supported"] else RR
-                out.write(YY + "  [" + WW + "%02d" % r["index"] + YY + "]> " + GG
+                out.write(YY + "  [" + WW + f'{r["index"]:02d}' + YY + "]> " + GG
                           + r["algorithm"].ljust(width) + " : " + color + r["value"] + W + "\n")
     else:
         for r in results:
             color = W if r["supported"] else RR
-            out.write(YY + "[" + WW + "%02d" % r["index"] + YY + "]> " + GG
+            out.write(YY + "[" + WW + f'{r["index"]:02d}' + YY + "]> " + GG
                       + r["algorithm"].ljust(width) + " : " + color + r["value"] + W + "\n")
     return out.getvalue()
 
@@ -528,7 +528,7 @@ def info() -> None:
         print(CC + "   " + cat_name + W)
         for label in labels:
             idx = ORDER.index(label) + 1
-            print(YY + "     [" + WW + "%02d" % idx + YY + "] " + CC + label + W)
+            print(YY + "     [" + WW + f"{idx:02d}" + YY + "] " + CC + label + W)
         print()
     print(YY + " Algorithm selection examples (-a):" + W)
     print(CC + "   -a md5,sha256,bcrypt     " + WW + "specific algorithms")
@@ -679,7 +679,7 @@ def _run_file_mode(args, labels: list[str], opts: dict) -> int:
 # ---------------------------------------------------------------
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Hashgen - generate/verify %d types of hashes." % len(ORDER),
+        description=f"Hashgen - generate/verify {len(ORDER)} types of hashes.",
         add_help=True,
     )
     parser.add_argument("-s", "--string", help="String to hash (non-interactive).")
@@ -774,9 +774,9 @@ def main() -> None:
         print(RR + "[" + WW + "!" + RR + "] " + GG + "--hmac needs --key <secret>.\n" + W)
         sys.exit(1)
 
-    opts = dict(hmac_key=(args.key if args.hmac else None),
-                rounds=args.rounds, salt=args.salt,
-                iterations=max(1, args.iterations), b64=args.base64)
+    opts = {"hmac_key": (args.key if args.hmac else None),
+                "rounds": args.rounds, "salt": args.salt,
+                "iterations": max(1, args.iterations), "b64": args.base64}
 
     labels = resolve_labels(args.algo)
 

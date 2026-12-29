@@ -2,6 +2,40 @@
 
 All notable changes to Hashgener are listed here. Versions follow [Semantic Versioning](https://semver.org/). What Hashgener can do is described in the [README](README.md).
 
+## [4.4.0] — 2026-12-29
+
+A professional-quality pass across the whole toolkit: correctness fixes, a
+cross-platform UI overhaul, and stronger quality gates. (Hashgen 2.5.0, Hasher 3.3.0.)
+
+### Fixed
+- **Hash detection** no longer misses all-digit or all-letter hex hashes. The old
+  shape test required a letter+digit mix, so values like an 8-char CRC32 `12345678`
+  or a 32-char MD5 of only `a`–`f` were wrongly reported "unknown". A single correct
+  `core.util.is_hex` now backs every detector (`identify`, `guess_type`, auto-mode).
+- **Capture parsing** is hardened: bounds-checked `.hccapx`/`.pcap`/`.pcapng`,
+  big-endian pcapng support, empty-ESSID (uncrackable) handshakes are skipped, and a
+  malformed/truncated capture yields an empty result instead of a traceback.
+- **Modern formats** validate their fields on detection (NetNTLMv2 / WPA), and the
+  cracker guards checker creation so one malformed line can't abort a whole run.
+
+### Added
+- **Cross-platform colour** — ANSI now works on modern Windows terminals
+  (PowerShell, Windows Terminal, VS Code) via virtual-terminal processing, instead
+  of being force-disabled. `NO_COLOR` / `FORCE_COLOR` are honoured.
+- **Professional terminal UI** (`hashgener.core.ui`): real block **progress bars**
+  with live %, speed and ETA; **ANSI-width-aware tables** that stay aligned with
+  colour on; bordered **panels** for the menu and dashboard; Unicode→ASCII fallback.
+- **Bundled starter wordlist** (`hashgener/data/wordlist.txt`, ~4.9k common +
+  regional entries) so a fresh or offline install can crack locally out of the box.
+- **`HASHGENER_DEBUG=1`** surfaces what the silent dependency bootstrap is doing.
+
+### Changed
+- Dependency bootstrap adds a `--user` install to `sys.path` immediately, so a
+  freshly installed backend is importable without restarting.
+- Quality gates: `ruff` is now a **blocking** CI check (expanded rule set),
+  `mypy` and coverage run as advisory steps, and the test suite nearly doubled
+  (59 → 115 tests). Removed dead self-update constants.
+
 ## [4.3.0] — 2026-12-24
 
 ### Added

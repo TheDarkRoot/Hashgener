@@ -34,9 +34,7 @@ def parse_hccapx(data: bytes) -> list[str]:
         eapol = rec[137:137 + eapol_len]
         if not essid or eapol_len < 97:          # no ESSID -> unusable; eapol too short
             continue
-        lines.append("WPA*02*%s*%s*%s*%s*%s*%s*%02x" % (
-            keymic.hex(), mac_ap.hex(), mac_sta.hex(), essid.hex(),
-            nonce_ap.hex(), eapol.hex(), mp))
+        lines.append(f"WPA*02*{keymic.hex()}*{mac_ap.hex()}*{mac_sta.hex()}*{essid.hex()}*{nonce_ap.hex()}*{eapol.hex()}*{mp:02x}")
     return lines
 
 
@@ -132,8 +130,7 @@ def parse_pcap(data: bytes) -> list[str]:
                 # so the line would be uncrackable. Skip it; hcxpcapngtool can
                 # sometimes recover these from other frames.
                 continue
-            out.append("WPA*02*%s*%s*%s*%s*%s*%s*00" % (
-                mic.hex(), ap, sta, essid.hex(), anonce.hex(), eapol.hex()))
+            out.append(f"WPA*02*{mic.hex()}*{ap}*{sta}*{essid.hex()}*{anonce.hex()}*{eapol.hex()}*00")
     return out
 
 

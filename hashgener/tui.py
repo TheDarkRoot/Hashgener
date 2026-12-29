@@ -39,7 +39,7 @@ def _quick_speed(htype: str = "md5", n: int = 60000) -> str:
         return _speed_cache
     t0 = time.time()
     for i in range(n):
-        ha.digest_line(htype, "cand%d" % i)
+        ha.digest_line(htype, f"cand{i}")
     rate = n / max(1e-6, time.time() - t0)
     _speed_cache = _ui.fmt_rate(rate)
     return _speed_cache

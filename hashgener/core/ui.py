@@ -114,7 +114,7 @@ def step(msg: str) -> str:
 # ---------------------------------------------------------------
 def bar(fraction: float, width: int = 22) -> str:
     fraction = 0.0 if fraction < 0 else 1.0 if fraction > 1 else fraction
-    filled = int(round(fraction * width))
+    filled = round(fraction * width)
     full, empty = _g("full"), _g("empty")
     return GG + full * filled + W + P + empty * (width - filled) + W
 

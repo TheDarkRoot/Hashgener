@@ -1,5 +1,5 @@
 <p align="center"><a href="https://github.com/TheDarkRoot"><img src="https://raw.githubusercontent.com/TheDarkRoot/FileStore/master/Images/TheDarkRoot/Banner.png" width="250"></a></p>
-<h2 align="center"><b>Hashgener v4.3.0</b></h2>
+<h2 align="center"><b>Hashgener v4.4.0</b></h2>
 <p align="center">
   <a href="https://github.com/TheDarkRoot/Hashgener/actions/workflows/ci.yml"><img src="https://github.com/TheDarkRoot/Hashgener/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
   <a href="https://github.com/TheDarkRoot/Hashgener/releases/latest"><img src="https://img.shields.io/github/v/release/TheDarkRoot/Hashgener?label=release" alt="release"></a>
@@ -35,7 +35,9 @@
 - [x] **One entry point, three tools:** `hashgener` runs an interactive menu or dispatches to the generator, the cracker, or combined workflows (round-trip, audit, auto, benchmark, dashboard).
 - [x] **Fully automated setup:** dependencies install themselves silently on first run; a second run adds no overhead. Works offline with graceful degradation.
 - [x] **Real Python package** with `hashgener`, `hashgen` and `hasher` console commands (`pip install .`), plus backward-compatible `Hashgener.py` / `Hashgen/Hashgen.py` / `Hasher/Hasher.py` launchers.
-- [x] **Validated against reality:** the Kerberos RC4/AES and WPA implementations are tested against hashcat's own example hashes; **59 automated tests** run in CI on Python 3.10-3.14.
+- [x] **Validated against reality:** the Kerberos RC4/AES and WPA implementations are tested against hashcat's own example hashes; **115 automated tests** run in CI on Python 3.10-3.14, with `ruff` as a blocking lint gate.
+- [x] **Cross-platform terminal UI:** live progress bars with speed & ETA, colour-aware aligned tables and bordered panels — working in Windows PowerShell / VS Code as well as Linux/macOS, and honouring `NO_COLOR` / `FORCE_COLOR`.
+- [x] **Bundled starter wordlist:** a fresh or fully offline install can crack common and regional passwords locally right away, before any remote repo or online lookup.
 
 ### 🔑 Generator (Hashgen)
 
@@ -134,8 +136,9 @@ Project layout:
 ```
 Hashgener/
 ├─ hashgener/              # the package (real code)
-│  ├─ core/               # shared colors, dependency bootstrap, utils
+│  ├─ core/               # colors, UI widgets, dependency bootstrap, utils
 │  ├─ modern/             # JWT, NetNTLMv2, Kerberos, WPA, capture parsing
+│  ├─ data/               # bundled starter wordlist
 │  ├─ generator.py        # hash generator (45 types)
 │  ├─ cracker.py          # hash cracker (online + offline)
 │  ├─ orchestrator.py     # unified entry point
@@ -143,7 +146,7 @@ Hashgener/
 ├─ Hashgener.py           # launcher
 ├─ Hashgen/Hashgen.py     # launcher (backward compatible)
 ├─ Hasher/Hasher.py       # launcher (backward compatible)
-└─ tests/                 # 59 automated tests
+└─ tests/                 # 115 automated tests
 ```
 
 # Usage
@@ -203,7 +206,7 @@ Each tool prints its own `--help` / `-i` with the complete flag list.
 ```sh
 pip install -r requirements.txt
 pip install pytest ruff
-pytest -q          # 59 tests
+pytest -q          # 115 tests
 ruff check .
 ```
 

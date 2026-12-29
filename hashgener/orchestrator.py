@@ -16,7 +16,7 @@ from .core import bootstrap as _bootstrap
 from .core import colors as _colors
 from .core import ui as _ui
 
-__version__ = "4.3.0"
+__version__ = "4.4.0"
 VERSION = "v" + __version__
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -128,7 +128,7 @@ def run_hashgen(extra_args: list[str]) -> None:
     hg = get_hashgen()
     old_argv = sys.argv[:]
     try:
-        sys.argv = ["Hashgen"] + extra_args
+        sys.argv = ["Hashgen", *extra_args]
         hg.main()
     finally:
         sys.argv = old_argv
@@ -138,7 +138,7 @@ def run_hasher(extra_args: list[str]) -> None:
     ha = get_hasher()
     old_argv = sys.argv[:]
     try:
-        sys.argv = ["Hasher"] + expand_mode_args(extra_args)
+        sys.argv = ["Hasher", *expand_mode_args(extra_args)]
         ha.main()
     finally:
         sys.argv = old_argv
@@ -160,7 +160,7 @@ def cmd_round_trip(text: str, mode: str = "standard") -> None:
     if not supported:
         return
     print(CC + "[~] Pick one of the generated hashes to crack instantly with Hasher." + W)
-    sel = input(YY + "[?] Enter number (01-%02d) or Enter to quit: " % len(hg.ORDER) + W).strip()
+    sel = input(YY + f"[?] Enter number (01-{len(hg.ORDER):02d}) or Enter to quit: " + W).strip()
     if not sel.isdigit():
         return
     idx = int(sel)
@@ -413,7 +413,7 @@ def cmd_benchmark(htypes: list[str]) -> None:
         start = time.time()
         try:
             for i in range(n):
-                cand = "cand%d" % i
+                cand = f"cand{i}"
                 if is_verify:
                     handler.verify(cand, ref)
                 else:

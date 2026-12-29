@@ -34,7 +34,7 @@ from .core import ui as _ui
 from .core import util as _util
 from .modern import capture as _capture
 
-__version__ = "3.2.0"
+__version__ = "3.3.0"
 VERSION = "v" + __version__
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 RAW_WORDLIST = "https://raw.githubusercontent.com/TheDarkRoot/Hashgener/main/hashgener/data/wordlist.txt"
@@ -451,11 +451,11 @@ def estimate_time(htype: str, total: int, quiet: bool) -> None:
             ref = handler.hash("benchmark-x")
             t0 = time.time()
             for i in range(n):
-                handler.verify("cand%d" % i, ref)
+                handler.verify(f"cand{i}", ref)
         else:
             t0 = time.time()
             for i in range(n):
-                digest_line(htype, "cand%d" % i)
+                digest_line(htype, f"cand{i}")
     except Exception:
         return
     elapsed = max(1e-6, time.time() - t0)
@@ -1421,7 +1421,7 @@ def detect_type(hash_str: str, interactive: bool) -> str | None:
         if not interactive:
             return None
         for i, c in enumerate(cands, start=1):
-            print(YY + "   [" + WW + "%02d" % i + YY + "] " + CC + c + W)
+            print(YY + "   [" + WW + f"{i:02d}" + YY + "] " + CC + c + W)
         sel = input(BB + "[" + WW + "?" + BB + "] " + GG + "Choose hash " + YY + ">>> " + W).strip().lower()
         if sel.isdigit() and 1 <= int(sel) <= len(cands):
             return cands[int(sel) - 1]
@@ -1471,7 +1471,7 @@ def _report_found(hash_str: str, password: str, source: str, elapsed: float, qui
     else:
         print(GG + "\n[" + WW + "=" + GG + "] Password found (" + source + "):")
         print(BB + "[" + GG + "*" + BB + "] " + WW + label + GG + " }==> " + WW + password + W)
-        print(GG + "[" + WW + "i" + GG + "] in %.2fs\n" % elapsed + W)
+        print(GG + "[" + WW + "i" + GG + f"] in {elapsed:.2f}s\n" + W)
 
 
 def crack(
@@ -1619,7 +1619,7 @@ def crack(
             if quiet:
                 print((username + ":" if username else "") + hash_str + ":NOT_FOUND")
             else:
-                print(RR + "\n[" + WW + "!" + RR + "] " + GG + "Password not found. (%d candidates in %.2fs)\n" % (tested, elapsed) + W)
+                print(RR + "\n[" + WW + "!" + RR + "] " + GG + f"Password not found. ({tested} candidates in {elapsed:.2f}s)\n" + W)
         _done(None, None)
     return found
 
@@ -1897,8 +1897,7 @@ def main() -> None:
             elif args.quiet:
                 print(hv + ":NOT_FOUND")
             else:
-                print(RR + "\n[" + WW + "!" + RR + "] " + GG + "Not found (len %d-%d) in %.2fs\n"
-                      % (args.min_len, args.max_len, elapsed) + W)
+                print(RR + "\n[" + WW + "!" + RR + "] " + GG + f"Not found (len {args.min_len}-{args.max_len}) in {elapsed:.2f}s\n" + W)
         return
 
     structured = args.json or args.csv
@@ -1954,17 +1953,17 @@ def main() -> None:
         rc = run_hashcat(ht_hc, targets, wl0, args.potfile, args.quiet)
         sys.exit(rc if rc >= 0 else 1)
 
-    common_kwargs = dict(
-        words=stdin_words, workers=workers, quiet=args.quiet, use_online=use_online,
-        remote_targets=remote_targets, save_remote=args.save_remote, refresh_cache=args.refresh_cache,
-        rule_level=args.rules, rule_lines=rule_lines, hybrid_mask=args.hybrid,
-        combinator_words=comb_words, comb_sep=args.comb_sep,
-        wordlist_paths=wl_paths if (has_local and not stdin_words) else None,
-        skip_offset=skip_offset, pot_path=args.potfile, use_pot=use_pot,
-        api_key=args.api_key, restore_path=restore_path,
-        sink=results if (structured or args.output or args.file or args.cap) else None,
-        emit=not structured,
-    )
+    common_kwargs = {
+        "words": stdin_words, "workers": workers, "quiet": args.quiet, "use_online": use_online,
+        "remote_targets": remote_targets, "save_remote": args.save_remote, "refresh_cache": args.refresh_cache,
+        "rule_level": args.rules, "rule_lines": rule_lines, "hybrid_mask": args.hybrid,
+        "combinator_words": comb_words, "comb_sep": args.comb_sep,
+        "wordlist_paths": wl_paths if (has_local and not stdin_words) else None,
+        "skip_offset": skip_offset, "pot_path": args.potfile, "use_pot": use_pot,
+        "api_key": args.api_key, "restore_path": restore_path,
+        "sink": results if (structured or args.output or args.file or args.cap) else None,
+        "emit": not structured,
+    }
 
     if cap_lines:
         for line in cap_lines:
