@@ -27,7 +27,7 @@ BB = YY = GG = WW = RR = CC = MM = B = Y = G = W = R = C = M = P = ""
 
 
 def _setup_colors(enabled: bool = True) -> None:
-    _colors.apply(globals(), enabled and sys.stdout.isatty() and sys.platform != "win32")
+    _colors.apply(globals(), enabled and _colors.should_color())
 
 
 # No monkey-patching, no dynamic file loading: the two components are now
@@ -146,7 +146,7 @@ def run_hasher(extra_args: list[str]) -> None:
 # ---------------------------------------------------------------
 def cmd_round_trip(text: str, mode: str = "standard") -> None:
     hg, ha = get_hashgen(), get_hasher()
-    hg._setup_colors(sys.stdout.isatty() and sys.platform != "win32")
+    hg._setup_colors(_colors.should_color())
     hg.banner()
     print(YY + "[!] Generating " + WW + str(len(hg.ORDER)) + YY + " hashes for: " + WW + text + W)
     results = hg.generate(text.encode("utf-8"))

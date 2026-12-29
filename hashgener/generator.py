@@ -25,8 +25,6 @@ from .modern import jwt as _jwt
 __version__ = "2.4.0"
 VERSION = "v" + __version__
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-RAW_SELF = "https://raw.githubusercontent.com/TheDarkRoot/Tdr-Tool/main/Hashgen/Hashgen.py"
-RAW_SELF_SHA = RAW_SELF + ".sha256"
 
 # Full automation: ensure optional deps exist (silent; see hashgener.core.bootstrap).
 _bootstrap.ensure(env_flag="HASHGEN_NO_BOOTSTRAP")
@@ -719,8 +717,7 @@ def main() -> None:
     args = parser.parse_args()
 
     structured = args.json or args.csv or args.quiet
-    _setup_colors(enabled=(not args.no_color) and (not structured)
-                  and sys.stdout.isatty() and sys.platform != "win32")
+    _setup_colors(enabled=_colors.should_color(args.no_color, structured))
 
     if args.update:
         update_self()

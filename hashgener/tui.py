@@ -15,7 +15,7 @@ BB = YY = GG = WW = RR = CC = MM = B = Y = G = W = R = C = M = P = ""
 
 
 def _setup_colors(enabled: bool = True) -> None:
-    _colors.apply(globals(), enabled and sys.stdout.isatty() and sys.platform != "win32")
+    _colors.apply(globals(), enabled and _colors.should_color())
 
 
 def _potfile_stats(pot_path: str) -> tuple[int, str]:

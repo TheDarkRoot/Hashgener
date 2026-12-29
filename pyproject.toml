@@ -32,9 +32,12 @@ hasher = "hashgener.cracker:main"
 [tool.setuptools]
 packages = ["hashgener", "hashgener.core", "hashgener.modern"]
 
+[tool.setuptools.package-data]
+hashgener = ["data/*.txt"]
+
 [tool.ruff]
 line-length = 120
-target-version = "py39"
+target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP"]

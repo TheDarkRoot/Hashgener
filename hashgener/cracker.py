@@ -36,7 +36,7 @@ from .modern import capture as _capture
 __version__ = "3.2.0"
 VERSION = "v" + __version__
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-RAW_WORDLIST = "https://raw.githubusercontent.com/TheDarkRoot/Tdr-Tool/main/Hasher/Wordlist.txt"
+RAW_WORDLIST = "https://raw.githubusercontent.com/TheDarkRoot/Hashgener/main/hashgener/data/wordlist.txt"
 
 # Python 3.14+ Linux fork compatibility
 if sys.platform != "win32":
@@ -60,9 +60,12 @@ def _cache_dir() -> str:
 
 
 def _default_wordlist() -> str:
-    local = os.path.join(SCRIPT_DIR, "Wordlist.txt")
-    if os.path.exists(local):
-        return local
+    # Prefer the wordlist bundled with the package, then a user-dropped file,
+    # then the writable data dir (where `-u` downloads an updated copy).
+    for cand in (os.path.join(SCRIPT_DIR, "data", "wordlist.txt"),
+                 os.path.join(SCRIPT_DIR, "Wordlist.txt")):
+        if os.path.exists(cand):
+            return cand
     return os.path.join(_data_dir(), "Wordlist.txt")
 
 
@@ -1714,8 +1717,7 @@ def main() -> None:
     parser.add_argument("--version", action="version", version="Hasher " + VERSION)
     args = parser.parse_args()
 
-    _setup_colors(enabled=(not args.no_color) and (not args.quiet)
-                  and sys.stdout.isatty() and sys.platform != "win32")
+    _setup_colors(enabled=_colors.should_color(args.no_color, args.quiet))
 
     if args.update:
         update_wordlist()
