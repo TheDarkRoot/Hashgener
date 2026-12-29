@@ -7,7 +7,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 
-from ..core.util import md4_bytes
+from ..core.util import is_hex, md4_bytes
 
 HTYPE = "netntlmv2"
 
@@ -18,9 +18,12 @@ def detect(line: str) -> bool:
         return False
     parts = line.split(":")
     # user, '', domain, serverchallenge, ntproof, blob  -> 6 fields
-    return len(parts) == 6 and len(parts[4]) == 32 and all(
-        c in "0123456789abcdefABCDEF" for c in parts[3] + parts[4]
-    )
+    if len(parts) != 6:
+        return False
+    schal, proof, blob = parts[3], parts[4], parts[5]
+    # proof is a 16-byte MD5 (32 hex); challenge and blob must be valid hex too.
+    return (len(proof) == 32 and is_hex(proof) and is_hex(schal)
+            and len(schal) % 2 == 0 and is_hex(blob) and len(blob) % 2 == 0)
 
 
 def make_checker(line: str):

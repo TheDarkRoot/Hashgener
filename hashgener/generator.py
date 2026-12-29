@@ -152,7 +152,9 @@ ALIASES = _build_alias_map()
 
 
 def _hexish(s: str) -> bool:
-    return bool(s) and not s.isdigit() and not s.isalpha() and s.isalnum()
+    # Correct hex-shape test (see hashgener.core.util.is_hex). All-digit and
+    # all-letter hex strings are valid hashes too.
+    return _util.is_hex(s)
 
 
 def guess_type(h: str) -> list[str]:
@@ -179,6 +181,7 @@ def guess_type(h: str) -> list[str]:
         return ["MySQL 4.1"]
     if _hexish(h):
         return {
+            8: ["CRC32", "ADLER32"],
             16: ["MySQL 3.2.3"],
             32: ["MD5", "MD4", "Windows NT-Hash"],
             40: ["SHA1", "RIPEMD160"],

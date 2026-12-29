@@ -943,7 +943,15 @@ def crack_stream(
     scheme = VERIFY_SCHEMES.get(htype, "")
     target = _norm(htype, hash_str)
     handler = get_crypt_handler(scheme) if is_verify else None
-    checker = _modern.make_checker(htype, hash_str.strip()) if is_modern else None
+    checker = None
+    if is_modern:
+        try:
+            checker = _modern.make_checker(htype, hash_str.strip())
+        except Exception:
+            if not quiet:
+                print(RR + "\n[" + WW + "!" + RR + "] " + GG + "Malformed '" + htype
+                      + "' hash line; skipping.\n" + W)
+            return None, 0
 
     start = time.time()
     tested = 0
@@ -1044,7 +1052,15 @@ def brute_force(htype: str, hash_str: str, charset: str, min_len: int, max_len: 
     is_modern = htype in _modern.MODERN_TYPES
     scheme = VERIFY_SCHEMES.get(htype, "")
     handler = get_crypt_handler(scheme) if is_verify else None
-    checker = _modern.make_checker(htype, hash_str.strip()) if is_modern else None
+    checker = None
+    if is_modern:
+        try:
+            checker = _modern.make_checker(htype, hash_str.strip())
+        except Exception:
+            if not quiet:
+                print(RR + "[" + WW + "!" + RR + "] " + GG + "Malformed '" + htype
+                      + "' hash line; skipping.\n" + W)
+            return None
     target = _norm(htype, hash_str)
     for length in range(min_len, max_len + 1):
         total = len(charset) ** length
@@ -1313,7 +1329,9 @@ def update_wordlist() -> None:
 # Detection
 # ---------------------------------------------------------------
 def _hexish(s: str) -> bool:
-    return bool(s) and not s.isdigit() and not s.isalpha() and s.isalnum()
+    # Correct hex-shape test (see hashgener.core.util.is_hex). All-digit and
+    # all-letter hex strings are valid hashes too.
+    return _util.is_hex(s)
 
 
 def _detect_prefix(h: str) -> str | None:
