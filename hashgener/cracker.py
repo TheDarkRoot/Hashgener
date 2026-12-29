@@ -30,6 +30,7 @@ from collections.abc import Generator, Iterable
 from . import modern as _modern
 from .core import bootstrap as _bootstrap
 from .core import colors as _colors
+from .core import ui as _ui
 from .core import util as _util
 from .modern import capture as _capture
 
@@ -94,6 +95,7 @@ BB = YY = GG = WW = RR = CC = MM = B = Y = G = W = R = C = M = P = ""
 
 def _setup_colors(enabled: bool) -> None:
     _colors.apply(globals(), enabled)
+    _ui.configure(enabled)
 
 
 _setup_colors(False)
@@ -907,24 +909,8 @@ def _chunk_worker(args: tuple) -> tuple[str | None, int]:
 def _print_progress(tested: int, start_time: float, quiet: bool, total: int | None = None) -> None:
     if quiet or not sys.stdout.isatty():
         return
-    elapsed = max(0.001, time.time() - start_time)
-    rate = tested / elapsed
-    if rate >= 1_000_000:
-        r_str = f"{rate / 1_000_000:.2f} MH/s"
-    elif rate >= 1_000:
-        r_str = f"{rate / 1_000:.1f} kH/s"
-    else:
-        r_str = f"{rate:.0f} H/s"
-    extra = ""
-    if total and total > 0:
-        pct = min(100.0, tested / total * 100)
-        remaining = max(0, total - tested)
-        eta = remaining / rate if rate > 0 else 0
-        extra = f" {GG}| {WW}{pct:5.1f}% {GG}| ETA {CC}{int(eta // 60):02d}:{int(eta % 60):02d}"
-    sys.stdout.write(
-        f"\r{BB}[{WW}~{BB}] {GG}Tested: {WW}{tested:,} {GG}| Speed: {CC}{r_str}{extra} "
-        f"{GG}| {WW}{elapsed:.1f}s{W}   "
-    )
+    line = _ui.progress_line(tested, time.time() - start_time, total)
+    sys.stdout.write("\r" + line + "    ")
     sys.stdout.flush()
 
 

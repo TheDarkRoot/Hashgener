@@ -14,6 +14,7 @@ from . import cracker as _cracker
 from . import generator as _generator
 from .core import bootstrap as _bootstrap
 from .core import colors as _colors
+from .core import ui as _ui
 
 __version__ = "4.3.0"
 VERSION = "v" + __version__
@@ -27,7 +28,9 @@ BB = YY = GG = WW = RR = CC = MM = B = Y = G = W = R = C = M = P = ""
 
 
 def _setup_colors(enabled: bool = True) -> None:
-    _colors.apply(globals(), enabled and _colors.should_color())
+    active = enabled and _colors.should_color()
+    _colors.apply(globals(), active)
+    _ui.configure(active)
 
 
 # No monkey-patching, no dynamic file loading: the two components are now
@@ -295,10 +298,12 @@ def cmd_audit(passwords: list[str], htype: str, mode: str, workers: int,
     ht = ha.TYPE_ALIASES[key]
 
     banner()
-    print(YY + "[!] Password audit " + WW + f"(type={ht}, mode={mode}, {len(passwords)} password(s))" + W)
-    print(P + "  " + "-" * 72 + W)
-    print(WW + "  %-20s %-11s %-13s %-9s %s" % ("PASSWORD", "RESULT", "STRENGTH", "TIME", "FOUND VIA") + W)
-    print(P + "  " + "-" * 72 + W)
+    print(_ui.step("Password audit ") + WW + f"(type={ht}, mode={mode}, {len(passwords)} password(s))" + W)
+    print(_ui.rule(72))
+    print("  " + _ui.pad(WW + "PASSWORD" + W, 20) + "  " + _ui.pad(WW + "RESULT" + W, 8)
+          + "  " + _ui.pad(WW + "STRENGTH" + W, 13) + "  " + _ui.pad(WW + "TIME" + W, 9)
+          + "  " + WW + "FOUND VIA" + W)
+    print(_ui.rule(72))
 
     remote_targets = [] if not params["remote"] else ha.resolve_remote_targets(params["remote"])
     wl = [ha.DEFAULT_WORDLIST] if os.path.exists(ha.DEFAULT_WORDLIST) else None
@@ -328,12 +333,12 @@ def cmd_audit(passwords: list[str], htype: str, mode: str, workers: int,
             verdict = GG + "strong" + W
             via = "-"
         sc_color = [RR, RR, YY, GG, GG][score]
-        print("  %-20s %-20s %s%-13s%s %-9s %s"
-              % (pw[:20], verdict, sc_color, label, W, f"{dt:.2f}s", via))
+        print("  " + _ui.pad(pw[:20], 20) + "  " + _ui.pad(verdict, 8) + "  "
+              + _ui.pad(sc_color + label + W, 13) + "  " + _ui.pad(f"{dt:.2f}s", 9) + "  " + via)
         rows.append({"pw": pw, "cracked": cracked, "source": source,
                      "score": score, "label": label, "entropy": entropy, "time": dt})
 
-    print(P + "  " + "-" * 72 + W)
+    print(_ui.rule(72))
     print(GG + "[i] " + WW + str(weak) + GG + " / " + WW + str(len(passwords))
           + GG + " password(s) cracked (weak). " + WW + str(len(passwords) - weak)
           + GG + " resisted this profile." + W)
@@ -389,14 +394,15 @@ def cmd_auto(token: str, mode: str = "standard") -> None:
 def cmd_benchmark(htypes: list[str]) -> None:
     ha = get_hasher()
     banner()
-    print(YY + "[!] Benchmark (candidates/sec per type)\n" + W)
-    print(WW + "  %-16s %-14s %s" % ("TYPE", "SPEED", "SAMPLE"), W)
-    print(P + "  " + "-" * 44 + W)
+    print(_ui.step("Benchmark (candidates/sec per type)") + "\n")
+    print("  " + _ui.pad(WW + "TYPE" + W, 16) + "  " + _ui.pad(WW + "SPEED" + W, 14)
+          + "  " + WW + "SAMPLE" + W)
+    print(_ui.rule(44))
     for raw in htypes:
         key = raw.strip().lower()
         ht = ha.TYPE_ALIASES.get(key)
         if not ht:
-            print("  %-16s %s" % (raw, RR + "unknown type" + W))
+            print("  " + _ui.pad(raw, 16) + "  " + RR + "unknown type" + W)
             continue
         is_verify = ht in ha.VERIFY_SCHEMES
         # Salted KDFs (bcrypt/argon2/...) are deliberately slow: a tiny sample
@@ -413,17 +419,13 @@ def cmd_benchmark(htypes: list[str]) -> None:
                 else:
                     ha.digest_line(ht, cand)
         except Exception as e:
-            print("  %-16s %s" % (ht, RR + "error: " + str(e)[:24] + W))
+            print("  " + _ui.pad(ht, 16) + "  " + RR + "error: " + str(e)[:24] + W)
             continue
         elapsed = max(1e-6, time.time() - start)
         rate = n / elapsed
-        if rate >= 1_000_000:
-            r = f"{rate/1_000_000:.2f} MH/s"
-        elif rate >= 1_000:
-            r = f"{rate/1_000:.1f} kH/s"
-        else:
-            r = f"{rate:.0f} H/s"
-        print("  %-16s %-14s %s" % (ht, CC + r + W, GG + f"{n:,} in {elapsed:.2f}s" + W))
+        r = _ui.fmt_rate(rate)
+        print("  " + _ui.pad(ht, 16) + "  " + _ui.pad(CC + r + W, 14) + "  "
+              + GG + f"{n:,} in {elapsed:.2f}s" + W)
     print()
 
 
@@ -432,13 +434,18 @@ def cmd_benchmark(htypes: list[str]) -> None:
 # ---------------------------------------------------------------
 def interactive_menu() -> None:
     banner()
-    print(YY + "  [01] " + CC + "Generate   " + WW + "- Hash generator (Hashgen)")
-    print(YY + "  [02] " + CC + "Crack      " + WW + "- Hash cracker, all 45 types (Hasher)")
-    print(YY + "  [03] " + CC + "Round-trip " + WW + "- Generate then crack one instantly")
-    print(YY + "  [04] " + CC + "Audit      " + WW + "- Password strength audit (generate + crack)")
-    print(YY + "  [05] " + CC + "Auto       " + WW + "- Smart: detect hash->crack / text->generate")
-    print(YY + "  [06] " + CC + "Benchmark  " + WW + "- Attack speed per hash type")
-    print(YY + "  [00] " + RR + "Exit\n" + W)
+    dot = _ui.glyph("dot")
+    items = [
+        f"{YY}01{W}  {CC}Generate  {W} {P}{dot}{W} Hash generator (Hashgen)",
+        f"{YY}02{W}  {CC}Crack     {W} {P}{dot}{W} Hash cracker, all 45 types (Hasher)",
+        f"{YY}03{W}  {CC}Round-trip{W} {P}{dot}{W} Generate then crack one instantly",
+        f"{YY}04{W}  {CC}Audit     {W} {P}{dot}{W} Password strength audit (generate + crack)",
+        f"{YY}05{W}  {CC}Auto      {W} {P}{dot}{W} Smart: detect hash->crack / text->generate",
+        f"{YY}06{W}  {CC}Benchmark {W} {P}{dot}{W} Attack speed per hash type",
+        f"{YY}00{W}  {RR}Exit{W}",
+    ]
+    print(_ui.panel("Hashgener — choose an action", items))
+    print()
     choice = input(BB + "[" + WW + "?" + BB + "] " + GG + "Choice " + YY + ">>> " + W).strip()
     if choice in ("1", "01"):
         run_hashgen([])
